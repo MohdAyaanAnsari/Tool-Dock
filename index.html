@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AppDock — macOS / iOS App Library</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- macOS Style Floating Window -->
+  <div class="window-frame">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="window-controls">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+
+      <div class="device-profile">
+        <div class="mini-phone">
+          <div class="mini-phone-notch"></div>
+        </div>
+        <div class="device-name">Ayaan's Dock</div>
+        <div class="device-meta" id="totalAppsMeta">0 web apps</div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Library</div>
+        <button class="nav-item active" data-view="all">
+          <span class="nav-icon">⊞</span>
+          <span>All Applications</span>
+          <span class="nav-count" id="countAll">0</span>
+        </button>
+        <button class="nav-item" data-view="favorites">
+          <span class="nav-icon">★</span>
+          <span>Favorites</span>
+          <span class="nav-count" id="countFav">0</span>
+        </button>
+
+        <div class="nav-section-header">
+          <span class="nav-section-label">Categories</span>
+          <button id="addCategoryBtn" class="sidebar-add-btn" title="Add Category">+</button>
+        </div>
+        <div id="sidebarCategories" class="sidebar-categories"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="menu-wrap">
+          <button id="settingsBtn" class="nav-item">
+            <span class="nav-icon">⚙</span>
+            <span>Settings</span>
+          </button>
+          <div id="settingsMenu" class="dropdown hidden">
+            <button id="exportBtn" class="dropdown-item">Export JSON Backup</button>
+            <button id="importBtn" class="dropdown-item">Import JSON Backup</button>
+            <input id="importFileInput" type="file" accept=".json" class="hidden" />
+            <div class="dropdown-divider"></div>
+            <button id="resetBtn" class="dropdown-item danger">Reset to Defaults</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-panel">
+      <header class="main-header">
+        <div class="header-title-wrap">
+          <h1 id="currentViewTitle">All Applications</h1>
+          <div id="categoryHeaderActions" class="category-header-actions hidden">
+            <button id="renameCatBtn" class="icon-action" title="Rename Category">Rename</button>
+            <button id="deleteCatBtn" class="icon-action danger" title="Delete Category">Delete</button>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchInput" type="text" placeholder="Search apps..." autocomplete="off" />
+          </div>
+          <button id="editModeBtn" class="btn btn-subtle">Edit</button>
+          <button id="addAppBtn" class="btn btn-primary">+ Add App</button>
+        </div>
+      </header>
+
+      <div class="content-scroll">
+        <!-- Favorites Row (shown on All Applications view) -->
+        <section id="favoritesSection" class="apps-section">
+          <div class="section-heading">
+            <h2>Favorites</h2>
+          </div>
+          <div id="favoritesGrid" class="apps-grid"></div>
+        </section>
+
+        <!-- Selected Category / All Apps Grid -->
+        <section class="apps-section">
+          <div class="section-heading">
+            <h2 id="mainGridHeading">All Applications</h2>
+            <span class="drag-hint">Tip: Drag any app onto a sidebar category to move it</span>
+          </div>
+          <div id="appsGrid" class="apps-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit App Modal -->
+  <div id="appModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="appModalTitle">Add Web App</h2>
+        <button class="modal-close" data-close="appModal">&times;</button>
+      </div>
+      <form id="appForm">
+        <input type="hidden" id="appIdInput" />
+
+        <div class="form-group">
+          <label for="appNameInput">App Name</label>
+          <input id="appNameInput" type="text" placeholder="e.g., GitHub" required maxlength="32" />
+        </div>
+
+        <div class="form-group">
+          <label for="appUrlInput">Website URL (favicon auto-loads)</label>
+          <input id="appUrlInput" type="url" placeholder="https://github.com" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="appCategorySelect">Category</label>
+            <select id="appCategorySelect" required></select>
+          </div>
+          <div class="form-group checkbox-group">
+            <label class="toggle-label">
+              <input id="appFavoriteInput" type="checkbox" />
+              <span>Add to Favorites</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-subtle" data-close="appModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save App</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Category Modal -->
+  <div id="categoryModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="categoryModalTitle">New Category</h2>
+        <button class="modal-close" data-close="categoryModal">&times;</button>
+      </div>
+      <form id="categoryForm">
+        <input type="hidden" id="categoryIdInput" />
+
+        <div class="form-group">
+          <label for="categoryNameInput">Category Name</label>
+          <input id="categoryNameInput" type="text" placeholder="e.g., Dev Tools" required maxlength="28" />
+        </div>
+
+        <div class="form-group">
+          <label for="categoryColorInput">Tag Dot Color</label>
+          <input id="categoryColorInput" type="color" value="#007aff" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-subtle" data-close="categoryModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
